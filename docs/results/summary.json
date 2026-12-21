@@ -1,0 +1,17 @@
+{
+  "countries": [
+    "ET",
+    "KE",
+    "UG",
+    "TZ",
+    "RW",
+    "BI",
+    "SS",
+    "DJ",
+    "ER"
+  ],
+  "population": 314189494.2705633,
+  "share_within_5km": 0.3324001501644957,
+  "share_within_10km": 0.4967900283001136,
+  "facilities": 7162
+}

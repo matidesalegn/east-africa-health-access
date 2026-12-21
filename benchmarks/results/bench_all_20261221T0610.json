@@ -1,0 +1,69 @@
+{
+  "scope": "ET,KE,UG,TZ,RW,BI,SS,DJ,ER",
+  "measured_at": "2026-12-21T06:02Z",
+  "cluster": "master=spark://spark-master:7077, default parallelism=4",
+  "repeats": 2,
+  "experiments": {
+    "admin_join": {
+      "cells": 1375975,
+      "counties": 998,
+      "county_pieces": 16414,
+      "max_vertices_per_county": 22647,
+      "total_vertices": 1967708,
+      "country_pieces": 2055,
+      "max_vertices_per_country": 53120,
+      "sample_cells": 19756,
+      "variants": {
+        "broadcast index join, subdivided pieces (pipeline), all cells": {
+          "seconds": 6.845000000000001,
+          "runs": [
+            7.79,
+            5.9
+          ]
+        },
+        "broadcast index join, whole polygons, all cells": {
+          "seconds": 6.855,
+          "runs": [
+            7.11,
+            6.6
+          ]
+        },
+        "partitioned spatial join, subdivided pieces, all cells": {
+          "seconds": 11.17,
+          "runs": [
+            12.67,
+            9.67
+          ]
+        },
+        "countries: broadcast index join, subdivided pieces (pipeline), all cells": {
+          "seconds": 0.8200000000000001,
+          "runs": [
+            0.77,
+            0.87
+          ]
+        },
+        "countries: broadcast index join, whole polygons, all cells": {
+          "seconds": 75.78,
+          "runs": [
+            73.56,
+            78.0
+          ]
+        },
+        "broadcast index join, subdivided pieces, sample": {
+          "seconds": 3.925,
+          "runs": [
+            3.92,
+            3.93
+          ]
+        },
+        "nested loop (Sedona optimiser off), whole polygons, sample": {
+          "seconds": 145.45999999999998,
+          "runs": [
+            149.76,
+            141.16
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# Pinned runtime dependencies of the job image (pyspark and Sedona are pinned in the Dockerfile).
+PyYAML==6.0.5
+pyarrow==26.0.1
+pandas==3.1.2
+shapely==2.2.0
+numpy==2.5.5
+rasterio==1.5.2
+duckdb==2.0.1
+matplotlib==3.11.2
+scikit-learn==1.10.0
+pytest==9.2.0
+ruff==0.17.8

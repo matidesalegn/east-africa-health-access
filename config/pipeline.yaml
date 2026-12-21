@@ -1,0 +1,67 @@
+# East Africa health facility access: pipeline configuration.
+# Every run is reproducible from this file plus the pinned source versions below.
+
+study_area:
+  name: east-africa
+  # ISO 3166-1 alpha-2 codes (Overture `country` field): IGAD and EAC members, except
+  # Somalia (SO), where the HRSL population layer covers only ~0.3 million people; the
+  # `population_density_plausible` check flags it if you add it back.
+  countries: [ET, KE, UG, TZ, RW, BI, SS, DJ, ER]
+  # A small, fast subset for `make sample`, tests on real data and CI.
+  sample_countries: [RW, BI]
+
+sources:
+  # Overture Maps Foundation release (GeoParquet on s3://overturemaps-us-west-2).
+  overture_release: "2026-12-16.0"
+  # Data for Good at Meta, High Resolution Settlement Layer (30 m population, ~2020).
+  # The VRT index lists one Cloud Optimized GeoTIFF per 10 x 10 degree tile.
+  hrsl_vrt: "hrsl-cogs/hrsl_general/hrsl_general-latest.vrt"
+  hrsl_bucket_url: "https://dataforgood-fb-data.s3.amazonaws.com"
+
+paths:
+  landing: /data/landing
+  lake: /data/lake
+
+h3:
+  # Resolution 8: cells of about 0.74 km2 (edge ~ 530 m), fine enough for a 2 km band.
+  resolution: 8
+  # Coarser parent used for hotspot ranking and maps (~ 36 km2).
+  hotspot_resolution: 6
+
+raster:
+  # One Spark task reads a chunk of chunk_blocks x chunk_blocks COG blocks (256 px each).
+  chunk_blocks: 8
+
+facilities:
+  # Overture `basic_category` -> facility level. Anything else is quarantined.
+  place_categories:
+    hospital: [hospital, specialty_hospital, emergency_or_urgent_care_facility]
+    primary_care: [health_care, outpatient_care_facility, medical_service,
+                   primary_care_or_general_clinic, pediatric_clinic, walk_in_clinic,
+                   reproductive_perinatal_and_womens_care]
+  # OpenStreetMap medical areas in Overture base/land_use (class -> level).
+  land_use_classes:
+    hospital: [hospital]
+    primary_care: [clinic, doctors]
+  min_place_confidence: 0.5
+  # Two records of the same level closer than this are one facility.
+  dedup_radius_m: 150
+  # Optional: a national master facility list as CSV (columns: id, name, level, lon, lat;
+  # level = hospital or primary_care). It joins the open sources and goes through the same
+  # classification, de-duplication and admin assignment. Example: a ministry export.
+  extra_facility_csv: null
+
+access:
+  distance_bands_km: [2, 5, 10, 20]
+  # Headline indicator: share of people living within this straight-line distance.
+  headline_km: 5
+  # Hotspots: population living farther than this from any facility.
+  underserved_km: 10
+  top_hotspots_per_country: 10
+  # Nearest facility: planar KNN candidates re-ranked by spheroid distance. Against an exact
+  # spheroid KNN on all 1.38M cells, 3 candidates left 17 cells wrong (up to 509 m off);
+  # 5 and 10 matched every cell (benchmarks/results).
+  knn_candidates: 5
+
+spark:
+  shuffle_partitions: 64

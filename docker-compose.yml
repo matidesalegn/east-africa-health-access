@@ -1,0 +1,60 @@
+# Spark standalone cluster with Apache Sedona: 1 master, 2 workers, a job (driver)
+# container, and a Spark history server. All share ./data (landing zone + lake).
+# Sized for a 4-core / 16 GB machine.
+name: health-access
+
+x-spark: &spark
+  build: {context: ., dockerfile: docker/Dockerfile}
+  image: health-access/spark-sedona:local
+  restart: unless-stopped
+  volumes:
+    - ${DATA_DIR:-./data}:/data
+  environment:
+    SPARK_MASTER: spark://spark-master:7077
+
+services:
+  spark-master:
+    <<: *spark
+    command: ["master"]
+    hostname: spark-master
+    ports: ["8080:8080"]
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request;urllib.request.urlopen('http://localhost:8080')\""]
+      interval: 5s
+      retries: 30
+
+  spark-worker-1: &worker
+    <<: *spark
+    command: ["worker"]
+    depends_on: {spark-master: {condition: service_healthy}}
+    environment:
+      SPARK_MASTER: spark://spark-master:7077
+      WORKER_CORES: "2"
+      WORKER_MEMORY: 5g
+  spark-worker-2:
+    <<: *worker
+
+  history:
+    <<: *spark
+    command: ["spark-class", "org.apache.spark.deploy.history.HistoryServer"]
+    ports: ["18080:18080"]
+    profiles: [ui]
+
+  # Driver: `make pipeline`, `make report`, `make bench` run here.
+  job:
+    <<: *spark
+    command: ["job"]
+    hostname: job   # executors connect back to the driver by this name
+    depends_on: {spark-master: {condition: service_healthy}}
+    volumes:
+      - ${DATA_DIR:-./data}:/data
+      - ./docs/results:/app/docs/results
+      - ./benchmarks/results:/app/benchmarks/results
+    ports: ["4040:4040"]
+
+  # Extract steps (Overture on S3, HRSL tiles over HTTPS). Needs internet, no Spark.
+  fetch:
+    <<: *spark
+    restart: "no"
+    profiles: [fetch]
+    command: ["health-access", "--help"]

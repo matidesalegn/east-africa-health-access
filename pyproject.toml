@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "health-access"
+version = "0.1.0"
+description = "How far people in East Africa live from a health facility: Spark + Apache Sedona + H3 on open data"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Matiwos Desalegn"}]
+requires-python = ">=3.11"
+dependencies = [
+  "pyyaml>=6",
+  "pyarrow>=18",
+  "shapely>=2.0",
+  "numpy>=2.0",
+  "pandas>=2.2",
+  "rasterio>=1.4",
+]
+
+[project.optional-dependencies]
+spark = ["pyspark>=4.1,<4.2", "apache-sedona>=1.9.1,<1.10"]
+report = ["duckdb>=1.2", "matplotlib>=3.9"]
+bench = ["scikit-learn>=1.5"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+health-access = "health_access.cli:main"
+health-access-bench = "health_access.bench:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "N", "BLE"]
+ignore = ["S101", "N812", "S608"]  # asserts in tests; `F` for pyspark functions; SQL built from config, not input
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: runs the whole pipeline on synthetic data with local Spark"]
