@@ -123,8 +123,7 @@ overwrite, so re-running one country replaces only its partitions. Large serving
 sorted by H3 id inside each file with 16 MB row groups: H3 ids sort spatially, so row-group
 bbox statistics become selective. In the `layout` benchmark a 30 x 30 km query read 11 of
 135 row groups on the sorted file and all 135 on the same rows in hash order. Iceberg's spec now has geometry
-types, but engine support for writing and pruning on them is still uneven; the companion
-`africa-climate-lakehouse` project covers Iceberg itself.
+types, but engine support for writing and pruning on them is still uneven.
 
 ## 11. Serving with DuckDB
 

@@ -162,8 +162,9 @@ with the facility table.
   counted as outside, and gold matches silver to 1e-9.
 - One Docker image for every Spark role, the driver, the tests and the extract steps.
 - Unit tests for the raster, source, facility and distance logic; an end-to-end test on a
-  synthetic country with overlapping tiles and one record per rejection rule; CI runs lint,
-  both test suites in the image, and the real-data pipeline on Rwanda and Burundi.
+  synthetic country with overlapping tiles and one record per rejection rule. Both suites pass
+  locally in the image. The CI workflow is set up to run lint, both suites and the real-data
+  pipeline on Rwanda and Burundi; it has not run on GitHub yet.
 
 Design choices are explained in [docs/decisions.md](docs/decisions.md).
 
