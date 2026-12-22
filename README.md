@@ -8,6 +8,11 @@ South Sudan, Eritrea, Djibouti) by joining 30 m population grids with open maps 
 facilities and administrative areas, on a Spark cluster with Apache Sedona and H3. Every
 component and dataset is open source or open data, and it runs on a laptop.
 
+![Walkthrough](docs/images/walkthrough.gif)
+
+[Watch the 1080p walkthrough (MP4)](docs/video/walkthrough.mp4). It is a captioned slideshow made
+from saved maps and benchmark results, not a screen recording.
+
 ```
 make build up
 make extract download        # Overture Maps from S3, HRSL population tiles (~470 MB)
