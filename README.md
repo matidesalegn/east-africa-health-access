@@ -10,7 +10,7 @@ component and dataset is open source or open data, and it runs on a laptop.
 
 ![Walkthrough](docs/images/walkthrough.gif)
 
-[Watch the 1080p walkthrough (MP4)](docs/video/walkthrough.mp4). It is a captioned slideshow made
+[Watch the 1080p walkthrough (MP4)](docs/video/walkthrough.mp4) or [on YouTube](https://youtu.be/LcFGmdRldeQ). It is a captioned slideshow made
 from saved maps and benchmark results, not a screen recording.
 
 ```
