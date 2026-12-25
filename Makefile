@@ -4,8 +4,9 @@ DC := docker compose
 JOB := $(DC) exec -T job
 # SCOPE: empty = all study countries; SCOPE=--sample for Rwanda + Burundi
 SCOPE ?=
-# DATA_DIR: landing zone + lake, mounted at /data in every container
-DATA_DIR ?= data
+# DATA_DIR: landing zone + lake, mounted at /data in every container. Start a relative path with
+# ./ because Compose takes a bare name for a named volume, and stops: this file defines none.
+DATA_DIR ?= ./data
 export DATA_DIR
 
 .PHONY: help build up down reset data extract download pipeline bronze silver gold report bench sample test lint shell

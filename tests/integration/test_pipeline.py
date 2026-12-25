@@ -6,6 +6,7 @@ person, so population totals can be checked exactly. Facility records cover each
 rule once.
 """
 import json
+import shutil
 from dataclasses import replace
 from pathlib import Path
 
@@ -184,9 +185,13 @@ def test_pipeline_end_to_end(spark, cfg, tmp_path, monkeypatch):
 
     # Idempotency: a second run replaces partitions instead of appending to them.
     n_cells, n_admin = pop.count(), admin.count()
+    # A country that is no longer in the study area must not stay in the facilities table.
+    facilities_dir = Path(cfg.table("silver", "facilities").removeprefix("file://"))
+    shutil.copytree(facilities_dir / "partition_country=ZZ", facilities_dir / "partition_country=OLD")
     _run(spark, cfg, "run-2")
     assert read_table(spark, cfg.table("silver", "population_h3")).count() == n_cells
     assert read_table(spark, cfg.table("gold", "admin_access")).count() == n_admin
+    assert read_table(spark, cfg.table("silver", "facilities")).count() == len(fac)
 
     # Serving: the DuckDB report reads the lake and draws the maps.
     from health_access import report

@@ -291,8 +291,10 @@ def build_facilities(spark: SparkSession, cfg: Config, run_id: str) -> list[dq.C
               .withColumn("in_study_area", F.col("country").isNotNull())
               .withColumn("partition_country", F.coalesce(F.col("country"), F.lit("outside")))
               .withColumn("run_id", F.lit(run_id)))
+    # The whole table is rebuilt from the study area of this run. Gold reads it without a country
+    # filter (facilities across a border count), so partitions of an earlier study area must go.
     write_table(placed.repartition("partition_country"), cfg.table("silver", "facilities"),
-                partition_by=["partition_country"])
+                partition_by=["partition_country"], replace_all=True)
     # repartition(1), not coalesce(1): coalesce would also run the upstream joins in one task.
     write_table(rejected.withColumn("run_id", F.lit(run_id)).repartition(1), cfg.table("silver", "facilities_rejected"))
 
