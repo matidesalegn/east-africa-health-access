@@ -77,7 +77,7 @@ container, starting from an empty folder with `make up extract download pipeline
 | download HRSL | 11 tiles, 470 MB | landing zone + manifest | 8 s here |
 | bronze | 4.58 billion pixels read in 1,146 chunks (of 13.4 billion in the tiles) | 69,534,653 populated pixels, 88 MB | 95 s |
 | silver | 69.5M pixels, 13,469 facility records, 1,159 polygons | 1,375,975 H3 cells (314.2M people), 9,744 facilities | 110 s |
-| gold | 1.38M cells x 9,808 facilities | cell, admin, hotspot and grid tables | 39 s |
+| gold | 1.38M cells x 9,744 facilities | cell, admin, hotspot and grid tables | 39 s |
 | whole pipeline, empty lake | | | **4 min 17 s** |
 | report (DuckDB) | gold tables | summary + 2 maps | 4 s |
 
@@ -101,9 +101,12 @@ about any study country like it).
 | Eritrea | 3.5 | 12.0 | 22.0 | 32.4 | 17.6 | 22 |
 | Djibouti | 0.95 | 57.5 | 71.7 | 76.1 | 1.5 | 31 |
 
+The nine countries hold 7,162 of the 9,744 facilities. The rest are across a border and stay in,
+because people near a border may use them.
+
 **Read this as access to *mapped* facilities.** Open maps hold far fewer facilities than
 exist: Ethiopia has thousands of health centres and health posts, the open sources 573. So
-the numbers above are lower bounds, and the biggest gaps (Ethiopia, Rwanda, Eritrea) say as
+the shares above are low estimates of straight-line access, and the biggest gaps (Ethiopia, Rwanda, Eritrea) say as
 much about where open maps need work as about where clinics are missing. Rwanda scoring
 below Burundi reverses the real picture for exactly that reason. The pipeline takes a
 national master facility list (`facilities.extra_facility_csv`) to fix this with official
@@ -119,6 +122,7 @@ The county view and the full tables (worst zones, hotspots, sources, rejects) ar
 `health-access-bench` runs each design question as A/B variants on the same data on the
 cluster above, writes to Spark's `noop` sink so only the computation is timed, repeats each
 variant twice and reports the median. Raw results: [benchmarks/results/](benchmarks/results/).
+The benchmarks ran on an earlier build of the lake, which kept 9,808 facilities.
 
 | Question | Variants | Result |
 |---|---|---|
@@ -161,7 +165,8 @@ with the facility table.
 - Landing zone written atomically (`.part` files, temp files then rename), idempotent
   (skip complete files and extracts), with manifests for lineage.
 - Medallion layers with dynamic partition overwrite: re-running a country or a tile replaces
-  only its partitions. The integration test runs the pipeline twice to prove it.
+  only its partitions. The integration test runs the pipeline twice to prove it. The facilities
+  table is the exception: it is rebuilt whole, so a changed study area leaves nothing behind.
 - Data quality as code, persisted per run; error checks stop the run.
 - Conservation checks: every person read from the rasters is either in a study-area cell or
   counted as outside, and gold matches silver to 1e-9.

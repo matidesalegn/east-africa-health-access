@@ -6,8 +6,10 @@ The pipeline measures how far each person lives from the nearest mapped health f
 in kilometres along the WGS84 spheroid, and rolls that up to country, region and
 county/zone. Health planners usually prefer travel time (WHO's 2-hour access standard),
 which needs a road network and a friction surface. Straight-line distance is the usual
-first cut, needs only open data, and every result here is a lower bound on real travel
-distance. The headline indicator is the share of people within 5 km, with 2, 10 and 20 km
+first cut and needs only open data. A road is never shorter than the straight line, so the
+distance to the facility found is a lower bound on the trip to that facility. It is not a lower
+bound on the trip people really make: a clinic missing from the open maps can be closer than
+the nearest mapped one (section 3). The headline indicator is the share of people within 5 km, with 2, 10 and 20 km
 bands alongside.
 
 ## 2. Data sources, and the ones that were not used
